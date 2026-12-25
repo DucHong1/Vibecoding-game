@@ -1,0 +1,53 @@
+import type { CharacterConfig } from '../types/CharacterConfig'
+
+export const frostCharacter: CharacterConfig = {
+  id: 'frost',
+  name: 'Frost',
+  description: 'A nimble fighter with cool precision.',
+  portraitAssetKey: 'frost-portrait',
+  spriteSheetAssetKey: 'frost-spritesheet',
+  placeholderColor: 0x54b8ff,
+  scale: 1,
+  maxHealth: 95,
+  walkSpeed: 285,
+  jumpVelocity: 650,
+  attackPower: 11,
+  defense: 11,
+  width: 36,
+  height: 70,
+  animations: {},
+  combat: {
+    normalAttack: {
+      id: 'frost-kick',
+      displayName: 'Glacier Kick',
+      description: 'A swift rising kick.',
+      animationKey: 'frost:normalAttack',
+      damage: 10,
+      cooldown: 300,
+    },
+    skill1: {
+      id: 'frost-shard',
+      displayName: 'Ice Shard',
+      description: 'A sharp, focused strike.',
+      animationKey: 'frost:skill1',
+      damage: 19,
+      cooldown: 1900,
+    },
+    skill2: {
+      id: 'frost-slide',
+      displayName: 'Frost Slide',
+      description: 'A low, quick advancing strike.',
+      animationKey: 'frost:skill2',
+      damage: 22,
+      cooldown: 2800,
+    },
+    ultimate: {
+      id: 'frost-whiteout',
+      displayName: 'Whiteout',
+      description: 'A dazzling finishing strike.',
+      animationKey: 'frost:ultimate',
+      damage: 38,
+      cooldown: 10500,
+    },
+  },
+}

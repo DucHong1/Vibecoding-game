@@ -8,6 +8,16 @@ export type CharacterState =
   | 'blocking'
   | 'defeated'
 
+export type CharacterAnimationSlot =
+  | 'idle'
+  | 'walk'
+  | 'jump'
+  | 'fall'
+  | 'normalAttack'
+  | 'hit'
+  | 'block'
+  | 'defeated'
+
 export interface CharacterAnimationDefinition {
   readonly startFrame: number
   readonly endFrame: number
@@ -16,20 +26,47 @@ export interface CharacterAnimationDefinition {
   readonly repeat: number
 }
 
+export interface CharacterMoveDefinition {
+  readonly id: string
+  readonly displayName: string
+  readonly description: string
+  readonly animationKey: string
+  readonly damage: number
+  readonly cooldown: number
+}
+
+export interface CharacterCombatConfig {
+  readonly normalAttack: CharacterMoveDefinition
+  readonly skill1: CharacterMoveDefinition
+  readonly skill2: CharacterMoveDefinition
+  readonly ultimate: CharacterMoveDefinition
+}
+
+export interface CharacterWeaponConfig {
+  readonly id: string
+  readonly name: string
+  readonly type: 'hammer'
+  readonly placeholderColor: number
+}
+
 export interface CharacterConfig {
   readonly id: string
   readonly name: string
   readonly description: string
+  readonly portraitAssetKey: string
+  readonly spriteSheetAssetKey: string
+  readonly placeholderColor: number
+  readonly scale: number
   readonly maxHealth: number
   readonly walkSpeed: number
   readonly jumpVelocity: number
+  readonly attackPower: number
+  readonly defense: number
   readonly width: number
   readonly height: number
-  readonly scale: number
-  readonly assetKey: string
-  readonly placeholderColor?: number
   readonly animations: Readonly<
-    Partial<Record<CharacterState, CharacterAnimationDefinition>>
+    Partial<Record<CharacterAnimationSlot, CharacterAnimationDefinition>>
   >
-  readonly combat?: Readonly<Record<string, number>>
+  readonly combat: CharacterCombatConfig
+  readonly weapon?: CharacterWeaponConfig
 }

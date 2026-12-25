@@ -24,4 +24,8 @@ export class CharacterRegistry {
   public has(id: string): boolean {
     return this.characters.has(id)
   }
+
+  public getAll(): readonly CharacterConfig[] {
+    return [...this.characters.values()]
+  }
 }

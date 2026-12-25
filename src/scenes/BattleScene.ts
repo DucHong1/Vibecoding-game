@@ -1,8 +1,7 @@
 import Phaser from 'phaser'
 import { CharacterFactory } from '../characters/CharacterFactory'
-import { CharacterRegistry } from '../characters/CharacterRegistry'
 import { Fighter } from '../characters/Fighter'
-import { DEFAULT_CHARACTER_CONFIGS } from '../characters/data/defaultCharacters'
+import { characterRegistry } from '../characters/registerCharacters'
 import { InputManager } from '../systems/InputManager'
 
 export const BATTLE_SCENE = 'BattleScene'
@@ -30,17 +29,12 @@ export class BattleScene extends Phaser.Scene {
     this.drawArena()
 
     const platform = this.createPlatform()
-    const registry = new CharacterRegistry()
-    for (const config of DEFAULT_CHARACTER_CONFIGS) {
-      registry.register(config)
-    }
-
-    const characterFactory = new CharacterFactory(this, registry)
-    this.playerOne = characterFactory.createById('default_fighter_red', {
+    const characterFactory = new CharacterFactory(this, characterRegistry)
+    this.playerOne = characterFactory.createById('blaze', {
       x: 355,
       y: GROUND_Y,
     })
-    this.playerTwo = characterFactory.createById('default_fighter_blue', {
+    this.playerTwo = characterFactory.createById('frost', {
       x: 605,
       y: GROUND_Y,
     })

@@ -1,0 +1,53 @@
+import type { CharacterConfig } from '../types/CharacterConfig'
+
+export const blazeCharacter: CharacterConfig = {
+  id: 'blaze',
+  name: 'Blaze',
+  description: 'A powerful, fiery all-rounder.',
+  portraitAssetKey: 'blaze-portrait',
+  spriteSheetAssetKey: 'blaze-spritesheet',
+  placeholderColor: 0xff684d,
+  scale: 1,
+  maxHealth: 110,
+  walkSpeed: 250,
+  jumpVelocity: 600,
+  attackPower: 14,
+  defense: 8,
+  width: 38,
+  height: 72,
+  animations: {},
+  combat: {
+    normalAttack: {
+      id: 'blaze-punch',
+      displayName: 'Ember Jab',
+      description: 'A quick forward punch.',
+      animationKey: 'blaze:normalAttack',
+      damage: 12,
+      cooldown: 350,
+    },
+    skill1: {
+      id: 'blaze-flare',
+      displayName: 'Flare Burst',
+      description: 'A fiery burst with a short reach.',
+      animationKey: 'blaze:skill1',
+      damage: 24,
+      cooldown: 2400,
+    },
+    skill2: {
+      id: 'blaze-comet',
+      displayName: 'Comet Rush',
+      description: 'A fast, forward-driving rush.',
+      animationKey: 'blaze:skill2',
+      damage: 20,
+      cooldown: 3200,
+    },
+    ultimate: {
+      id: 'blaze-supernova',
+      displayName: 'Supernova',
+      description: 'Blaze unleashes a blazing finisher.',
+      animationKey: 'blaze:ultimate',
+      damage: 42,
+      cooldown: 12000,
+    },
+  },
+}
