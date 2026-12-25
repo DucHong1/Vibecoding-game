@@ -1,6 +1,11 @@
 import Phaser from 'phaser'
 import { gameSessionState } from '../systems/GameSessionState'
-import { GAME_MODE_SELECTION_SCENE } from './SceneKeys'
+import { SoundManager } from '../systems/SoundManager'
+import {
+  AI_DIFFICULTY_SELECTION_SCENE,
+  CHARACTER_SELECT_SCENE,
+  SETTINGS_SCENE,
+} from './SceneKeys'
 
 const WIDTH = 960
 const HEIGHT = 540
@@ -11,6 +16,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   public create(): void {
+    SoundManager.current?.startMusic('menu')
     this.cameras.main.setBounds(0, 0, WIDTH, HEIGHT).setScroll(0, 0)
     this.drawBackdrop()
     this.drawDecorations()
@@ -49,7 +55,7 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
 
-    this.createPlayButton()
+    this.createMenuButtons()
     this.add
       .text(WIDTH / 2, 502, 'GET READY TO RUMBLE!', {
         align: 'center',
@@ -129,20 +135,42 @@ export class MenuScene extends Phaser.Scene {
     )
   }
 
-  private createPlayButton(): void {
-    const button = this.add.container(WIDTH / 2, 410)
+  private createMenuButtons(): void {
+    this.createMenuButton(126, '1 PLAYER', 0xff6b62, () => {
+      gameSessionState.reset()
+      gameSessionState.chooseGameMode('single-player-vs-ai')
+      this.scene.start(AI_DIFFICULTY_SELECTION_SCENE)
+    })
+    this.createMenuButton(362, '2 PLAYERS', 0x368a68, () => {
+      gameSessionState.reset()
+      gameSessionState.chooseGameMode('local-two-player')
+      this.scene.start(CHARACTER_SELECT_SCENE)
+    })
+    this.createMenuButton(598, 'SETTINGS', 0x455b91, () => {
+      this.scene.start(SETTINGS_SCENE)
+    })
+    this.createMenuButton(834, 'EXIT', 0xc65359, () => this.showExitMessage())
+  }
+
+  private createMenuButton(
+    centerX: number,
+    text: string,
+    color: number,
+    onClick: () => void,
+  ): void {
+    const button = this.add.container(centerX, 410)
     const shadow = this.add
-      .rectangle(0, 8, 246, 78, 0x26366e)
+      .rectangle(0, 8, 205, 78, 0x26366e)
       .setStrokeStyle(4, 0x26366e)
     const face = this.add
-      .rectangle(0, 0, 246, 78, 0xff6b62)
+      .rectangle(0, 0, 205, 78, color)
       .setStrokeStyle(5, 0xfff4bd)
     const label = this.add
-      .text(0, -1, 'PLAY', {
+      .text(0, -1, text, {
         align: 'center',
         color: '#fff8d8',
         fontFamily: 'Trebuchet MS, Arial, sans-serif',
-        fontSize: '32px',
+        fontSize: '17px',
         fontStyle: 'bold',
         stroke: '#b63e55',
         strokeThickness: 4,
@@ -150,18 +178,56 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5)
 
     button.add([shadow, face, label])
-    button.setSize(246, 86).setInteractive({ useHandCursor: true })
+    button.setSize(205, 86).setInteractive({ useHandCursor: true })
     button.on('pointerover', () => {
       this.tweens.add({ targets: button, scale: 1.07, duration: 120, ease: 'Back.Out' })
-      face.setFillStyle(0xff806d)
+      face.setFillStyle(Phaser.Display.Color.IntegerToColor(color).brighten(14).color)
     })
     button.on('pointerout', () => {
       this.tweens.add({ targets: button, scale: 1, duration: 120, ease: 'Back.Out' })
-      face.setFillStyle(0xff6b62)
+      face.setFillStyle(color)
     })
     button.on('pointerdown', () => {
-      gameSessionState.reset()
-      this.scene.start(GAME_MODE_SELECTION_SCENE)
+      SoundManager.current?.play('ui')
+      onClick()
     })
+  }
+
+  private showExitMessage(): void {
+    const overlay = this.add.container(0, 0).setDepth(20)
+    const shade = this.add
+      .rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x101a3c, 0.78)
+      .setInteractive()
+    const panel = this.add
+      .rectangle(WIDTH / 2, HEIGHT / 2, 560, 190, 0x26366e)
+      .setStrokeStyle(4, 0xffdf74)
+    const message = this.add
+      .text(WIDTH / 2, 230, 'CLOSE THIS BROWSER TAB TO EXIT', {
+        align: 'center',
+        color: '#fff4bd',
+        fontFamily: 'Trebuchet MS, Arial, sans-serif',
+        fontSize: '20px',
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5)
+    const back = this.add
+      .text(WIDTH / 2, 300, 'BACK TO GAME', {
+        align: 'center',
+        color: '#ffffff',
+        fontFamily: 'Trebuchet MS, Arial, sans-serif',
+        fontSize: '16px',
+        fontStyle: 'bold',
+        backgroundColor: '#368a68',
+        padding: { x: 18, y: 10 },
+      })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true })
+    back.on('pointerover', () => back.setColor('#ffdf74'))
+    back.on('pointerout', () => back.setColor('#ffffff'))
+    back.on('pointerdown', () => {
+      SoundManager.current?.play('ui')
+      overlay.destroy()
+    })
+    overlay.add([shade, panel, message, back])
   }
 }

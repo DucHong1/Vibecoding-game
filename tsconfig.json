@@ -3,6 +3,7 @@
     "target": "es2023",
     "module": "esnext",
     "lib": ["ES2023", "DOM"],
+    "strict": true,
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,

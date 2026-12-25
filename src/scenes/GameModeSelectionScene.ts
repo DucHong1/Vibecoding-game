@@ -1,6 +1,11 @@
 import Phaser from 'phaser'
 import { gameSessionState } from '../systems/GameSessionState'
-import { CHARACTER_SELECT_SCENE, GAME_MODE_SELECTION_SCENE } from './SceneKeys'
+import { SoundManager } from '../systems/SoundManager'
+import {
+  AI_DIFFICULTY_SELECTION_SCENE,
+  CHARACTER_SELECT_SCENE,
+  GAME_MODE_SELECTION_SCENE,
+} from './SceneKeys'
 
 const WIDTH = 960
 const HEIGHT = 540
@@ -28,8 +33,20 @@ export class GameModeSelectionScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
 
-    this.createModeCard(285, '2 PLAYER LOCAL', 'Take turns choosing fighters\nthen battle on one keyboard.', true)
-    this.createModeCard(675, '1 PLAYER VS AI', 'Coming soon', false)
+    this.createModeCard(
+      285,
+      '2 PLAYERS LOCAL',
+      'Choose fighters in turn\nand battle on one keyboard.',
+      '2P',
+      this.startLocalMode,
+    )
+    this.createModeCard(
+      675,
+      '1 PLAYER VS AI',
+      'Choose a difficulty, then\nfight a CPU opponent.',
+      'CPU',
+      this.startAIMode,
+    )
 
     const keyboard = this.input.keyboard
     if (!keyboard) {
@@ -52,7 +69,10 @@ export class GameModeSelectionScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
     back.on('pointerover', () => back.setColor('#ffdf74'))
     back.on('pointerout', () => back.setColor('#fff4bd'))
-    back.on('pointerdown', () => this.scene.start('MenuScene'))
+    back.on('pointerdown', () => {
+      SoundManager.current?.play('ui')
+      this.scene.start('MenuScene')
+    })
   }
 
   public update(): void {
@@ -83,30 +103,31 @@ export class GameModeSelectionScene extends Phaser.Scene {
     centerX: number,
     title: string,
     description: string,
-    enabled: boolean,
+    iconLabel: string,
+    onSelect: () => void,
   ): void {
     const card = this.add.container(centerX, 280)
-    const color = enabled ? 0x304783 : 0x303956
-    const outline = enabled ? 0xffdf74 : 0x737b99
+    const color = 0x304783
+    const outline = 0xffdf74
     const face = this.add
       .rectangle(0, 0, 330, 260, color)
       .setStrokeStyle(5, outline)
     const badge = this.add
-      .circle(0, -68, 35, enabled ? 0xff6b62 : 0x69718a)
+      .circle(0, -68, 35, 0xff6b62)
       .setStrokeStyle(4, 0xfff4bd)
     const icon = this.add
-      .text(0, -68, enabled ? '2P' : 'AI', {
+      .text(0, -68, iconLabel, {
         align: 'center',
         color: '#fff8d8',
         fontFamily: 'Trebuchet MS, Arial, sans-serif',
-        fontSize: '24px',
+        fontSize: iconLabel.length > 2 ? '16px' : '24px',
         fontStyle: 'bold',
       })
       .setOrigin(0.5)
     const heading = this.add
       .text(0, -6, title, {
         align: 'center',
-        color: enabled ? '#fff4bd' : '#c1c6d6',
+        color: '#fff4bd',
         fontFamily: 'Trebuchet MS, Arial, sans-serif',
         fontSize: '23px',
         fontStyle: 'bold',
@@ -115,7 +136,7 @@ export class GameModeSelectionScene extends Phaser.Scene {
     const detail = this.add
       .text(0, 43, description, {
         align: 'center',
-        color: enabled ? '#ffffff' : '#a9afc2',
+        color: '#ffffff',
         fontFamily: 'Trebuchet MS, Arial, sans-serif',
         fontSize: '16px',
         lineSpacing: 7,
@@ -124,24 +145,27 @@ export class GameModeSelectionScene extends Phaser.Scene {
 
     card.add([face, badge, icon, heading, detail])
 
-    if (enabled) {
-      card.setSize(330, 260).setInteractive({ useHandCursor: true })
-      card.on('pointerover', () => {
-        this.tweens.add({ targets: card, scale: 1.04, duration: 130, ease: 'Back.Out' })
-        face.setFillStyle(0x3c5793)
-      })
-      card.on('pointerout', () => {
-        this.tweens.add({ targets: card, scale: 1, duration: 130, ease: 'Back.Out' })
-        face.setFillStyle(0x304783)
-      })
-      card.on('pointerdown', () => this.startLocalMode())
-    } else {
-      card.setAlpha(0.78)
-    }
+    card.setSize(330, 260).setInteractive({ useHandCursor: true })
+    card.on('pointerover', () => {
+      this.tweens.add({ targets: card, scale: 1.04, duration: 130, ease: 'Back.Out' })
+      face.setFillStyle(0x3c5793)
+    })
+    card.on('pointerout', () => {
+      this.tweens.add({ targets: card, scale: 1, duration: 130, ease: 'Back.Out' })
+      face.setFillStyle(0x304783)
+    })
+    card.on('pointerdown', onSelect)
   }
 
-  private startLocalMode(): void {
+  private readonly startLocalMode = (): void => {
+    SoundManager.current?.play('ui')
     gameSessionState.chooseGameMode('local-two-player')
     this.scene.start(CHARACTER_SELECT_SCENE)
+  }
+
+  private readonly startAIMode = (): void => {
+    SoundManager.current?.play('ui')
+    gameSessionState.chooseGameMode('single-player-vs-ai')
+    this.scene.start(AI_DIFFICULTY_SELECTION_SCENE)
   }
 }

@@ -1,2 +1,5 @@
 export const GAME_MODE_SELECTION_SCENE = 'GameModeSelectionScene'
+export const AI_DIFFICULTY_SELECTION_SCENE = 'AIDifficultySelectionScene'
 export const CHARACTER_SELECT_SCENE = 'CharacterSelectScene'
+export const SETTINGS_SCENE = 'SettingsScene'
+export const PAUSE_SCENE = 'PauseScene'

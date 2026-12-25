@@ -2,8 +2,13 @@ import Phaser from 'phaser'
 import { characterRegistry } from '../characters/registerCharacters'
 import type { CharacterConfig } from '../characters/types/CharacterConfig'
 import { gameSessionState, type CharacterSelectionPhase } from '../systems/GameSessionState'
+import { SoundManager } from '../systems/SoundManager'
 import { BATTLE_SCENE } from './BattleScene'
-import { CHARACTER_SELECT_SCENE, GAME_MODE_SELECTION_SCENE } from './SceneKeys'
+import {
+  AI_DIFFICULTY_SELECTION_SCENE,
+  CHARACTER_SELECT_SCENE,
+  GAME_MODE_SELECTION_SCENE,
+} from './SceneKeys'
 
 const WIDTH = 960
 const HEIGHT = 540
@@ -66,6 +71,7 @@ export class CharacterSelectScene extends Phaser.Scene {
   }
 
   public create(): void {
+    SoundManager.current?.startMusic('menu')
     this.cameras.main.setBounds(0, 0, WIDTH, HEIGHT).setScroll(0, 0)
     this.drawBackground()
     this.content = this.add.container(0, 0)
@@ -132,7 +138,7 @@ export class CharacterSelectScene extends Phaser.Scene {
   private handlePickingInput(input: SelectionInput, phase: CharacterSelectionPhase): void {
     if (input.back) {
       if (phase === 'P1_SELECTING') {
-        this.scene.start(GAME_MODE_SELECTION_SCENE)
+        this.returnToPreviousSelection()
       } else {
         gameSessionState.selectionPhase = 'P1_SELECTING'
         this.render()
@@ -162,6 +168,7 @@ export class CharacterSelectScene extends Phaser.Scene {
 
     const index = phase === 'P1_SELECTING' ? this.playerOneCursor : this.playerTwoCursor
     const nextIndex = (index + delta + this.characters.length) % this.characters.length
+    SoundManager.current?.play('ui')
     if (phase === 'P1_SELECTING') {
       this.playerOneCursor = nextIndex
     } else {
@@ -177,8 +184,14 @@ export class CharacterSelectScene extends Phaser.Scene {
       return
     }
 
+    SoundManager.current?.play('ui')
     if (phase === 'P1_SELECTING') {
-      gameSessionState.confirmPlayerOne(character.id)
+      if (gameSessionState.gameMode === 'single-player-vs-ai') {
+        const aiCharacterId = this.chooseAICharacterId(character.id)
+        gameSessionState.confirmAICharacters(character.id, aiCharacterId)
+      } else {
+        gameSessionState.confirmPlayerOne(character.id)
+      }
     } else {
       gameSessionState.confirmPlayerTwo(character.id)
     }
@@ -188,13 +201,70 @@ export class CharacterSelectScene extends Phaser.Scene {
 
   private beginPlayerOneSelection(): void {
     this.playerOneCursor = this.findCharacterIndex(gameSessionState.playerOneCharacterId)
+    if (gameSessionState.gameMode === 'single-player-vs-ai') {
+      gameSessionState.playerOneCharacterId = null
+      gameSessionState.playerTwoCharacterId = null
+    }
     gameSessionState.selectionPhase = 'P1_SELECTING'
     this.render()
   }
 
   private beginPlayerTwoSelection(): void {
+    if (gameSessionState.gameMode === 'single-player-vs-ai') {
+      this.rerollAICharacter()
+      return
+    }
+
     this.playerTwoCursor = this.findCharacterIndex(gameSessionState.playerTwoCharacterId)
     gameSessionState.selectionPhase = 'P2_SELECTING'
+    this.render()
+  }
+
+  private returnToPreviousSelection(): void {
+    if (gameSessionState.gameMode === 'single-player-vs-ai') {
+      this.scene.start(AI_DIFFICULTY_SELECTION_SCENE)
+    } else {
+      this.scene.start(GAME_MODE_SELECTION_SCENE)
+    }
+  }
+
+  private chooseAICharacterId(
+    playerOneCharacterId: string,
+    previousAICharacterId: string | null = null,
+  ): string {
+    let candidates = this.characters.filter(
+      (character) =>
+        character.id !== playerOneCharacterId &&
+        character.id !== previousAICharacterId,
+    )
+    if (candidates.length === 0) {
+      candidates = this.characters.filter(
+        (character) => character.id !== playerOneCharacterId,
+      )
+    }
+    if (candidates.length === 0) {
+      candidates = [...this.characters]
+    }
+
+    const candidate = candidates[Math.floor(Math.random() * candidates.length)]
+    if (!candidate) {
+      throw new Error('Cannot choose a CPU fighter because the character roster is empty.')
+    }
+    return candidate.id
+  }
+
+  private rerollAICharacter(): void {
+    const playerOneCharacterId = gameSessionState.playerOneCharacterId
+    if (playerOneCharacterId === null) {
+      this.beginPlayerOneSelection()
+      return
+    }
+
+    const aiCharacterId = this.chooseAICharacterId(
+      playerOneCharacterId,
+      gameSessionState.playerTwoCharacterId,
+    )
+    gameSessionState.confirmAICharacters(playerOneCharacterId, aiCharacterId)
     this.render()
   }
 
@@ -276,7 +346,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     const canConfirm = this.characters.length > 0
     this.addButton(135, 478, 150, 44, 'BACK', 0x45527e, () => {
       if (gameSessionState.selectionPhase === 'P1_SELECTING') {
-        this.scene.start(GAME_MODE_SELECTION_SCENE)
+        this.returnToPreviousSelection()
       } else {
         gameSessionState.selectionPhase = 'P1_SELECTING'
         this.render()
@@ -313,6 +383,7 @@ export class CharacterSelectScene extends Phaser.Scene {
       .setStrokeStyle(selected ? 4 : 2, selected ? 0xffdf74 : 0x61729f)
       .setInteractive({ useHandCursor: true })
     background.on('pointerdown', () => {
+      SoundManager.current?.play('ui')
       if (gameSessionState.selectionPhase === 'P1_SELECTING') {
         this.playerOneCursor = index
       } else if (gameSessionState.selectionPhase === 'P2_SELECTING') {
@@ -394,7 +465,9 @@ export class CharacterSelectScene extends Phaser.Scene {
 
     if (playerOne && playerTwo) {
       this.drawReadyFighter(playerOne, 300, 'PLAYER 1')
-      this.drawReadyFighter(playerTwo, 660, 'PLAYER 2')
+      const opponentLabel =
+        gameSessionState.gameMode === 'single-player-vs-ai' ? 'CPU' : 'PLAYER 2'
+      this.drawReadyFighter(playerTwo, 660, opponentLabel)
       this.addText(WIDTH / 2, 259, 'VS', 34, '#ffdf74', true).setOrigin(0.5)
     } else {
       this.addText(WIDTH / 2, 255, 'A selected character is no longer registered.', 17, '#ffffff')
@@ -404,8 +477,14 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.addButton(235, 454, 190, 48, 'CHANGE P1', 0xc65359, () =>
       this.beginPlayerOneSelection(),
     )
-    this.addButton(480, 454, 210, 48, 'BACK TO P2 PICK', 0x45527e, () =>
-      this.beginPlayerTwoSelection(),
+    this.addButton(
+      480,
+      454,
+      210,
+      48,
+      gameSessionState.gameMode === 'single-player-vs-ai' ? 'REROLL CPU' : 'BACK TO P2 PICK',
+      0x45527e,
+      () => this.beginPlayerTwoSelection(),
     )
     this.addButton(725, 454, 190, 48, 'START BATTLE', 0x368a68, () => {
       if (gameSessionState.isReady()) {
@@ -527,7 +606,10 @@ export class CharacterSelectScene extends Phaser.Scene {
       face.setFillStyle(Phaser.Display.Color.IntegerToColor(color).brighten(14).color)
     })
     button.on('pointerout', () => face.setFillStyle(color))
-    button.on('pointerdown', onClick)
+    button.on('pointerdown', () => {
+      SoundManager.current?.play('ui')
+      onClick()
+    })
     this.content.add(button)
   }
 }

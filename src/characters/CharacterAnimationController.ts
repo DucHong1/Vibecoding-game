@@ -63,6 +63,35 @@ export class CharacterAnimationController {
     this.currentAnimationKey = definition.key
   }
 
+  public playActionAnimation(key: string): void {
+    if (this.hasSpriteSheet && this.scene.anims.exists(key)) {
+      this.sprite.anims.play(key)
+      this.currentAnimationKey = key
+      return
+    }
+
+    this.update('attacking')
+  }
+
+  public pause(): void {
+    this.sprite.anims.pause()
+  }
+
+  public resume(state: CharacterState): void {
+    const definition = this.config.animations[STATE_ANIMATION_SLOT[state]]
+    if (
+      definition &&
+      this.hasSpriteSheet &&
+      this.scene.anims.exists(definition.key) &&
+      this.currentAnimationKey === definition.key
+    ) {
+      this.sprite.anims.resume()
+      return
+    }
+
+    this.update(state)
+  }
+
   private registerAnimations(): void {
     if (!this.hasSpriteSheet) {
       return

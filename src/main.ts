@@ -1,9 +1,12 @@
 import Phaser from 'phaser'
 import { BattleScene } from './scenes/BattleScene'
+import { AIDifficultySelectionScene } from './scenes/AIDifficultySelectionScene'
 import { BootScene } from './scenes/BootScene'
 import { CharacterSelectScene } from './scenes/CharacterSelectScene'
 import { GameModeSelectionScene } from './scenes/GameModeSelectionScene'
 import { MenuScene } from './scenes/MenuScene'
+import { PauseScene } from './scenes/PauseScene'
+import { SettingsScene } from './scenes/SettingsScene'
 import './style.css'
 
 const GAME_WIDTH = 960
@@ -31,5 +34,14 @@ new Phaser.Game({
       debug: false,
     },
   },
-  scene: [BootScene, MenuScene, GameModeSelectionScene, CharacterSelectScene, BattleScene],
+  scene: [
+    BootScene,
+    MenuScene,
+    GameModeSelectionScene,
+    AIDifficultySelectionScene,
+    CharacterSelectScene,
+    BattleScene,
+    SettingsScene,
+    PauseScene,
+  ],
 })
