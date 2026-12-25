@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import type { PlayerFrameInput } from '../systems/InputManager'
+import { CharacterAnimationController } from './CharacterAnimationController'
 import type { CharacterConfig, CharacterState } from './types/CharacterConfig'
 import type { FighterSpawnPoint } from './CharacterFactory'
 
@@ -13,6 +14,7 @@ export class Fighter {
 
   private readonly scene: Phaser.Scene
   private readonly body: Phaser.Physics.Arcade.Body
+  private readonly animationController: CharacterAnimationController
   private currentState: CharacterState = 'idle'
 
   public constructor(scene: Phaser.Scene, config: CharacterConfig, position: FighterSpawnPoint) {
@@ -43,6 +45,8 @@ export class Fighter {
         (this.sprite.frame.width - config.width) / 2,
         this.sprite.frame.height - config.height,
       )
+    this.animationController = new CharacterAnimationController(scene, this.sprite, config)
+    this.animationController.update(this.currentState)
   }
 
   public get x(): number {
@@ -66,6 +70,8 @@ export class Fighter {
     } else {
       this.setState(input.moveDirection === 0 ? 'idle' : 'walking')
     }
+
+    this.animationController.update(this.currentState)
   }
 
   public faceToward(targetX: number): void {

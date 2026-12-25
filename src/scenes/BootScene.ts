@@ -1,10 +1,16 @@
 import Phaser from 'phaser'
+import { CharacterAssetLoader } from '../characters/CharacterAssetLoader'
+import { characterRegistry } from '../characters/registerCharacters'
 
 export const MENU_SCENE = 'MenuScene'
 
 export class BootScene extends Phaser.Scene {
   public constructor() {
     super('BootScene')
+  }
+
+  public preload(): void {
+    CharacterAssetLoader.queue(this, characterRegistry.getAll())
   }
 
   public create(): void {

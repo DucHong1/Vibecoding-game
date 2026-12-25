@@ -19,6 +19,7 @@ export type CharacterAnimationSlot =
   | 'defeated'
 
 export interface CharacterAnimationDefinition {
+  readonly key: string
   readonly startFrame: number
   readonly endFrame: number
   readonly frameRate: number
@@ -55,6 +56,9 @@ export interface CharacterConfig {
   readonly description: string
   readonly portraitAssetKey: string
   readonly spriteSheetAssetKey: string
+  readonly spriteSheetPath: string | null
+  readonly spriteSheetFrameWidth: number
+  readonly spriteSheetFrameHeight: number
   readonly placeholderColor: number
   readonly scale: number
   readonly maxHealth: number
