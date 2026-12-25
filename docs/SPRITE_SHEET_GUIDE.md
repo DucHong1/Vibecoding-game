@@ -11,6 +11,8 @@ Each character config provides:
 
 - `spriteSheetAssetKey`: Phaser texture key used by the Fighter.
 - `spriteSheetPath`: URL below `public/`, or `null` when the asset is not present.
+- `portraitAssetKey`: Phaser texture key used by Character Select.
+- `portraitPath`: URL below `public/`, or `null` when no portrait is present.
 - `spriteSheetFrameWidth` and `spriteSheetFrameHeight`: dimensions in source
   pixels for every frame in the sheet.
 
@@ -46,12 +48,16 @@ fighter remains in the same state.
    set the exported frame width and height.
 3. Add the animation definitions using frame indices from the actual sheet.
    Leave unsupported slots out until their art exists.
-4. Keep `portraitAssetKey` for the separate future character-select portrait;
-   this step does not load portraits.
+4. To add a character-select portrait, set `portraitPath` to its image path and
+   keep `portraitAssetKey` unique. Portraits may be transparent PNGs; the asset
+   loader queues them independently of the fighter sheet.
 
-`BootScene` queues configured sheets with `this.load.spritesheet`. No sheet
-paths are currently configured for Blaze, Frost, or Thunder because the
-characters asset folder contains no sprite artwork yet.
+`BootScene` queues configured sheets with `this.load.spritesheet` and configured
+portraits with `this.load.image`. No portrait or sheet paths are currently
+configured for Blaze, Frost, or Thunder because the characters asset folder
+contains no character artwork yet. Character Select draws a colored portrait
+placeholder with the character's initial whenever its portrait texture is
+unavailable.
 
 ## Placeholder fallback
 

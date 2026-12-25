@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
 import { BattleScene } from './scenes/BattleScene'
 import { BootScene } from './scenes/BootScene'
+import { CharacterSelectScene } from './scenes/CharacterSelectScene'
+import { GameModeSelectionScene } from './scenes/GameModeSelectionScene'
 import { MenuScene } from './scenes/MenuScene'
 import './style.css'
 
@@ -29,5 +31,5 @@ new Phaser.Game({
       debug: false,
     },
   },
-  scene: [BootScene, MenuScene, BattleScene],
+  scene: [BootScene, MenuScene, GameModeSelectionScene, CharacterSelectScene, BattleScene],
 })

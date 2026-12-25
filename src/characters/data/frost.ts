@@ -5,6 +5,7 @@ export const frostCharacter: CharacterConfig = {
   name: 'Frost',
   description: 'A nimble fighter with cool precision.',
   portraitAssetKey: 'frost-portrait',
+  portraitPath: null,
   spriteSheetAssetKey: 'frost-spritesheet',
   spriteSheetPath: null,
   spriteSheetFrameWidth: 64,

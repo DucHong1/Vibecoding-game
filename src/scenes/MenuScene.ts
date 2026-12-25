@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
-import { BATTLE_SCENE } from './BattleScene'
+import { gameSessionState } from '../systems/GameSessionState'
+import { GAME_MODE_SELECTION_SCENE } from './SceneKeys'
 
 const WIDTH = 960
 const HEIGHT = 540
@@ -158,6 +159,9 @@ export class MenuScene extends Phaser.Scene {
       this.tweens.add({ targets: button, scale: 1, duration: 120, ease: 'Back.Out' })
       face.setFillStyle(0xff6b62)
     })
-    button.on('pointerdown', () => this.scene.start(BATTLE_SCENE))
+    button.on('pointerdown', () => {
+      gameSessionState.reset()
+      this.scene.start(GAME_MODE_SELECTION_SCENE)
+    })
   }
 }

@@ -55,6 +55,7 @@ export interface CharacterConfig {
   readonly name: string
   readonly description: string
   readonly portraitAssetKey: string
+  readonly portraitPath: string | null
   readonly spriteSheetAssetKey: string
   readonly spriteSheetPath: string | null
   readonly spriteSheetFrameWidth: number

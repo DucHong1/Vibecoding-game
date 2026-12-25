@@ -5,6 +5,7 @@ export const blazeCharacter: CharacterConfig = {
   name: 'Blaze',
   description: 'A powerful, fiery all-rounder.',
   portraitAssetKey: 'blaze-portrait',
+  portraitPath: null,
   spriteSheetAssetKey: 'blaze-spritesheet',
   spriteSheetPath: null,
   spriteSheetFrameWidth: 64,

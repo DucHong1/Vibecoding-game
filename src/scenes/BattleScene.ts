@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { CharacterFactory } from '../characters/CharacterFactory'
 import { Fighter } from '../characters/Fighter'
 import { characterRegistry } from '../characters/registerCharacters'
+import { gameSessionState } from '../systems/GameSessionState'
 import { InputManager } from '../systems/InputManager'
 
 export const BATTLE_SCENE = 'BattleScene'
@@ -30,11 +31,19 @@ export class BattleScene extends Phaser.Scene {
 
     const platform = this.createPlatform()
     const characterFactory = new CharacterFactory(this, characterRegistry)
-    this.playerOne = characterFactory.createById('blaze', {
+    const playerOneId = this.resolveCharacterId(
+      gameSessionState.playerOneCharacterId,
+      'Player 1',
+    )
+    const playerTwoId = this.resolveCharacterId(
+      gameSessionState.playerTwoCharacterId,
+      'Player 2',
+    )
+    this.playerOne = characterFactory.createById(playerOneId, {
       x: 355,
       y: GROUND_Y,
     })
-    this.playerTwo = characterFactory.createById('frost', {
+    this.playerTwo = characterFactory.createById(playerTwoId, {
       x: 605,
       y: GROUND_Y,
     })
@@ -44,6 +53,23 @@ export class BattleScene extends Phaser.Scene {
     this.physics.add.collider(this.playerOne.sprite, this.playerTwo.sprite)
     this.inputManager = new InputManager(this)
     this.createBattleHud()
+  }
+
+  private resolveCharacterId(requestedId: string | null, playerName: string): string {
+    const fallback = characterRegistry.getAll()[0]
+    if (!fallback) {
+      throw new Error('Cannot start BattleScene because no characters are registered.')
+    }
+
+    if (requestedId !== null && characterRegistry.has(requestedId)) {
+      return requestedId
+    }
+
+    const missingId = requestedId === null ? 'no character was selected' : `ID "${requestedId}" is unknown`
+    console.error(
+      `[BattleScene] ${playerName}: ${missingId}; using "${fallback.id}" as a safe fallback.`,
+    )
+    return fallback.id
   }
 
   public update(): void {

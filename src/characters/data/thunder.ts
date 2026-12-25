@@ -5,6 +5,7 @@ export const thunderCharacter: CharacterConfig = {
   name: 'Thunder',
   description: 'A mighty hero who brings the storm with a hammer.',
   portraitAssetKey: 'thunder-portrait',
+  portraitPath: null,
   spriteSheetAssetKey: 'thunder-spritesheet',
   spriteSheetPath: null,
   spriteSheetFrameWidth: 64,
